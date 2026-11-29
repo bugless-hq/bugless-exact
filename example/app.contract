@@ -1,6 +1,6 @@
-use ZeroBugsPlatformReportSheet, ZeroBugsTriggerPreference from "@zerobugs/exact-ui"
+use ZeroBugsPlatformReportSheet, ZeroBugsTriggerPreference from "@bugless/exact-ui"
 use accelerometer, motionStatus, Accelerometer, MotionStatus from "@exact/motion"
-use screenshotCapability, screenshotSignal, ScreenshotCapability, ScreenshotSignal from "@zerobugs/exact-screenshot"
+use screenshotCapability, screenshotSignal, ScreenshotCapability, ScreenshotSignal from "@bugless/exact-screenshot"
 
 shape FeedbackResult
   ok: bool

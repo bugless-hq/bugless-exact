@@ -1,7 +1,7 @@
 {
   "name": "Bugless Feedback",
   "app": { "id": "com.zerobugs.exact.feedback", "name": "Bugless Feedback" },
-  "typescript": { "sources": { "zerobugs": "../src" } },
+  "typescript": { "sources": { "bugless": "../src" } },
   "host": {
     "ios": { "minimumOS": "17.0", "deviceFamily": ["iphone", "ipad"] },
     "android": {}

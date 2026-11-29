@@ -1,7 +1,7 @@
 {
   "kind": "interface",
-  "name": "@zerobugs/exact-screenshot",
-  "version": "0.1.0",
+  "name": "@bugless/exact-screenshot",
+  "version": "0.2.0",
   "shapes": {
     "ScreenshotCapability": { "available": "bool" },
     "ScreenshotSignal": { "activation": "number", "captured": "bool" }

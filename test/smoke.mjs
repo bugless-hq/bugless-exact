@@ -100,8 +100,8 @@ try {
   writeFileSync(modulePath, local);
   mkdirSync(join(app, "assets"));
   writeFileSync(join(app, "assets", "report-preview.png"), screenshot);
-  writeFileSync(join(app, "reporting.ts"), `import { createReporter, type MobilePlatform, type ReportScreenshot } from "./zerobugs/reporter.ts";
-import { ReportTrigger } from "./zerobugs/index.ts";
+  writeFileSync(join(app, "reporting.ts"), `import { createReporter, type MobilePlatform, type ReportScreenshot } from "./bugless/reporter.ts";
+import { ReportTrigger } from "./bugless/index.ts";
 export const platform: MobilePlatform = ${JSON.stringify(platform)};
 export const trigger: ReportTrigger = ReportTrigger.Manual;
 export const reporter = createReporter(${JSON.stringify(token)}, ${JSON.stringify(origin + "/api/reports")});

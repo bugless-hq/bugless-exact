@@ -1,6 +1,6 @@
 {
   "kind": "implementation",
-  "implements": "@zerobugs/exact-screenshot@^0.1",
+  "implements": "@bugless/exact-screenshot@^0.2",
   "platform": "android",
   "targets": ["android"],
   "names": [],

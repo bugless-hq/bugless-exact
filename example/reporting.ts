@@ -1,4 +1,4 @@
-import { createZeroBugsReporter, ReportTrigger, type MobilePlatform, type ReportScreenshot } from "./zerobugs/index.ts";
+import { createZeroBugsReporter, ReportTrigger, type MobilePlatform, type ReportScreenshot } from "./bugless/index.ts";
 
 // Supply the project SDK token from your app's configuration.
 const sdkToken = "";

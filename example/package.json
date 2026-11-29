@@ -1,8 +1,8 @@
 {
-  "name": "zerobugs-exact-example",
+  "name": "bugless-exact-example",
   "private": true,
   "dependencies": {
-    "@zerobugs/exact-screenshot": "file:../screenshot",
-    "@zerobugs/exact-ui": "file:../ui"
+    "@bugless/exact-screenshot": "file:../screenshot",
+    "@bugless/exact-ui": "file:../ui"
   }
 }

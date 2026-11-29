@@ -3,7 +3,7 @@ import {
   createReportAnswer, createReportShakeDetector, isReportEmailValid,
   loadReportTriggerPreference, readReportScreenshotEvent,
   ReportTrigger, saveReportTriggerPreference,
-} from "./zerobugs/index.ts";
+} from "./bugless/index.ts";
 import { reporter, platform, screenshot, screenshotPreview, trigger } from "./reporting.ts";
 
 export const grants = [

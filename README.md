@@ -9,7 +9,7 @@ The integration targets Exact revision
 `8cfaf6775c3bd7da14a96fa9a1d4942c5609cd85`, with Bun 1.4.2 and Rust 1.97.0.
 Use this checkout when reproducing the example. [Pinned Exact source and setup](https://github.com/expo/exact/tree/8cfaf6775c3bd7da14a96fa9a1d4942c5609cd85)
 
-## Install v0.1.0
+## Install v0.2.0
 
 The tagged release supplies the UI, TypeScript adapter, Android screenshot
 extension, iOS bridge, localization catalogs, and example as source.
@@ -20,14 +20,14 @@ the pinned Exact checkout's platform setup.
 Run these commands from a directory where you want both checkouts.
 
 ```sh
-git clone --depth 1 --branch v0.1.0 https://github.com/bugless-hq/0bugs-exact.git
+git clone --depth 1 --branch v0.2.0 https://github.com/bugless-hq/bugless-exact.git
 git init exact-runtime
 git -C exact-runtime fetch --depth 1 https://github.com/expo/exact.git 8cfaf6775c3bd7da14a96fa9a1d4942c5609cd85
 git -C exact-runtime checkout --detach FETCH_HEAD
 export EXACT2="$(cd exact-runtime && pwd)"
 (cd "$EXACT2" && bun scripts/exact.mjs setup)
 
-cd 0bugs-exact
+cd bugless-exact
 node --test test/*.test.ts
 bun test/smoke.mjs web
 ```
@@ -46,6 +46,17 @@ The smoke test uses generated reports and a loopback receiver. The example
 leaves its SDK token blank. Set the host configuration in
 [`example/reporting.ts`](example/reporting.ts) when integrating with your project.
 
+## Upgrade from v0.1.0
+
+Fetch this release from `bugless-hq/bugless-exact`. In your host's
+`package.json` and Contract imports, replace `@zerobugs/exact-ui` and
+`@zerobugs/exact-screenshot` with `@bugless/exact-ui` and
+`@bugless/exact-screenshot`, then run `bun install` to refresh the lockfile.
+Change the `typescript.sources` key in `app.json` from `zerobugs` to
+`bugless` and update its TypeScript imports to `./bugless/…`. Keep the
+existing app ID and project SDK token to retain the current installation
+and its saved trigger preferences.
+
 ## Add it to an Exact app
 
 1. Add the Contract package to your host's `package.json`, then run
@@ -53,17 +64,17 @@ leaves its SDK token blank. Set the host configuration in
    are sibling directories.
 
    ```json
-   { "dependencies": { "@zerobugs/exact-ui": "file:../0bugs-exact/ui" } }
+   { "dependencies": { "@bugless/exact-ui": "file:../bugless-exact/ui" } }
    ```
 
 2. Mount the TypeScript adapter through `typescript.sources` in the host's
    `app.json`.
 
    ```json
-   { "typescript": { "sources": { "zerobugs": "../0bugs-exact/src" } } }
+   { "typescript": { "sources": { "bugless": "../bugless-exact/src" } } }
    ```
 
-3. Import `createZeroBugsReporter` from `./zerobugs/index.ts` in the app's data
+3. Import `createZeroBugsReporter` from `./bugless/index.ts` in the app's data
    module. Pass the project SDK token from the app's configuration. Add the
    following line to the data module's Exact `grants`.
 
@@ -71,7 +82,7 @@ leaves its SDK token blank. Set the host configuration in
    net.fetch https://zerobugs-api-production.up.railway.app
    ```
 
-4. Import `ZeroBugsPlatformReportSheet` from `@zerobugs/exact-ui` and render
+4. Import `ZeroBugsPlatformReportSheet` from `@bugless/exact-ui` and render
    it as the direct child for the report route. Pass `android=true` on
    Android and `false` on other hosts. Wire the remaining props to the
    route, draft, and mutation. The [example's Contract wiring](example/app.contract)
@@ -176,7 +187,8 @@ the `zeroBugsScreenshot` messages through that module. The listener consumes
 UIKit notifications for the active app session and removes its observer
 when stopped or destroyed. [UIKit screenshot notification](https://developer.apple.com/documentation/uikit/uiapplication/userdidtakescreenshotnotification)
 
-On Android, add the local [Exact screenshot extension](screenshot/) package.
+On Android, add `"@bugless/exact-screenshot": "file:../bugless-exact/screenshot"`
+to your host's dependencies. [Exact screenshot extension](screenshot/)
 The host's merged manifest needs
 `<uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />`.
 The pinned Exact package-manifest permission allow-list does not include
