@@ -1,3 +1,10 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/bugless-lockup-white.svg">
+    <img src=".github/assets/bugless-lockup-black.svg" alt="Bugless" width="240">
+  </picture>
+</p>
+
 # Bugless for Exact
 
 The package provides a reusable Exact Contract report sheet and a TypeScript
