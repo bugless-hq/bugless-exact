@@ -1,0 +1,9 @@
+{
+  "kind": "implementation",
+  "implements": "@zerobugs/exact-screenshot@^0.1",
+  "platform": "android",
+  "targets": ["android"],
+  "names": [],
+  "sources": { "kotlin": ["."] },
+  "class": "dev.zerobugs.exact.ScreenshotExtension"
+}

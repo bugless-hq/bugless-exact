@@ -1,0 +1,29 @@
+{
+  "kind": "interface",
+  "name": "@zerobugs/exact-screenshot",
+  "version": "0.1.0",
+  "shapes": {
+    "ScreenshotCapability": { "available": "bool" },
+    "ScreenshotSignal": { "activation": "number", "captured": "bool" }
+  },
+  "names": [
+    {
+      "source": "screenshotCapability",
+      "origin": "app",
+      "answers": "ScreenshotCapability",
+      "substitute": { "default": { "available": false } }
+    },
+    {
+      "source": "screenshotSignal",
+      "origin": "app",
+      "live": true,
+      "poll": { "option": "interval", "default": 100 },
+      "options": {
+        "interval": { "type": "option<number>", "min": 50, "default": 100 },
+        "activation": "number"
+      },
+      "answers": "ScreenshotSignal",
+      "substitute": { "default": { "activation": 0, "captured": false } }
+    }
+  ]
+}

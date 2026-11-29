@@ -1,0 +1,6 @@
+{
+  "name": "@zerobugs/exact-ui",
+  "version": "0.1.0",
+  "private": true,
+  "exports": { ".": "./index.contract" }
+}

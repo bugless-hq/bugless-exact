@@ -1,0 +1,176 @@
+use ZeroBugsPlatformReportSheet, ZeroBugsTriggerPreference from "@zerobugs/exact-ui"
+use accelerometer, motionStatus, Accelerometer, MotionStatus from "@exact/motion"
+use screenshotCapability, screenshotSignal, ScreenshotCapability, ScreenshotSignal from "@zerobugs/exact-screenshot"
+
+shape FeedbackResult
+  ok: bool
+  message: string
+
+shape EmailStatus
+  valid: bool
+
+shape ScreenshotPreview
+  url: string
+  aspect: number
+
+shape ReportPlatform
+  android: bool
+
+shape ReportPage
+  visibilityState: string
+  hasFocus: bool
+
+shape TriggerPreference
+  mode: string
+  available: bool
+  enabled: bool
+
+shape TriggerSignal
+  activation: number
+  detected: bool
+
+routes nav
+  home "/"
+  report "/report"
+
+component Example
+  state stage = "selector"
+  state category = "bug"
+  state draft = ""
+  state email = ""
+  state problem = ""
+  state triggerMode = "manual"
+  state triggerAvailable = false
+  state triggerEnabled = false
+  state triggerActivation = 0
+  state triggerArmed = false
+  state lastMotionSequence = -1
+  resource reportPage = exactPage() as shape ReportPage else empty()
+  resource emailStatus = validateReportEmail(email) as shape EmailStatus else empty()
+  resource preview = loadReportPreview() as shape ScreenshotPreview else empty()
+  resource reportPlatform = loadReportPlatform() as shape ReportPlatform else empty()
+  resource motionAvailability = motionStatus() when triggerMode == "shake" as shape MotionStatus else empty() transient
+  resource movement = accelerometer(frequency=30, interval=100, history=24) when listenForShake as shape Accelerometer else empty() transient
+  resource androidScreenshotCapability = screenshotCapability() when triggerMode == "screenshot" and reportPlatform.android as shape ScreenshotCapability else empty() transient
+  resource androidScreenshotEvent = screenshotSignal(activation=triggerActivation) when listenForScreenshot and reportPlatform.android as shape ScreenshotSignal else empty() transient
+  mutation submitted as shape FeedbackResult then afterSubmit
+  mutation triggerPreference as shape TriggerPreference then configureTrigger
+  mutation savedTrigger as shape bool then applySavedTrigger
+  mutation triggerSignal as shape TriggerSignal then applyTrigger
+  mutation screenshotListener as shape bool queue
+  derive canSend = draft.trim() != "" and draft.length <= 2500 and (email.trim() == "" or (current(emailStatus) and emailStatus.valid)) and not pending(submitted)
+  derive triggerSupported = triggerAvailable and (triggerMode != "shake" or (current(motionAvailability) and motionAvailability.sensors.accelerometer)) and (triggerMode != "screenshot" or not reportPlatform.android or (current(androidScreenshotCapability) and androidScreenshotCapability.available))
+  derive triggerEligible = triggerSupported and triggerEnabled and not pending(savedTrigger) and reportPage.visibilityState == "visible" and reportPage.hasFocus and top(nav).name == "home"
+  derive listenForShake = triggerArmed and triggerEligible and triggerMode == "shake"
+  derive listenForScreenshot = triggerArmed and triggerEligible and triggerMode == "screenshot"
+  task loadTrigger mount
+    after(1, initializeTrigger)
+  task armTrigger when triggerEligible and not triggerArmed
+    after(1, startTrigger)
+  task disarmTrigger when not triggerEligible and triggerArmed
+    after(1, stopTrigger)
+  task checkShake when listenForShake and current(movement) and movement.sequence != lastMotionSequence and not pending(triggerSignal) key=movement.sequence
+    after(1, evaluateShake)
+  task checkScreenshot when listenForScreenshot and not reportPlatform.android
+    every(100, evaluateScreenshot)
+  task checkAndroidScreenshot when listenForScreenshot and reportPlatform.android and current(androidScreenshotEvent) and androidScreenshotEvent.captured
+    after(1, applyAndroidScreenshot)
+  task reportRuntimeFailure when stage == "form" and failed(submitted)
+    after(1, showRuntimeFailure)
+  action showRuntimeFailure
+    problem = "Could not send feedback. Try again."
+    showModal("zerobugs-report-error")
+  action openReport
+    if top(nav).name != "report"
+      stage = "selector"
+      draft = ""
+      email = ""
+      problem = ""
+      nav = open(nav, path("report"))
+  action initializeTrigger
+    send triggerPreference = loadTriggerPreference()
+  action configureTrigger
+    match triggerPreference
+      case some(setting)
+        triggerMode = setting.mode
+        triggerAvailable = setting.available
+        triggerEnabled = setting.enabled
+      case none
+        triggerAvailable = false
+  action updateTrigger(value: bool)
+    if triggerAvailable and not pending(savedTrigger)
+      send savedTrigger = saveTriggerPreference(triggerMode, value)
+  action applySavedTrigger
+    match savedTrigger
+      case some(enabled)
+        triggerEnabled = enabled
+      case none
+        triggerEnabled = triggerEnabled
+  action startTrigger
+    let nextActivation = triggerActivation + 1
+    triggerArmed = true
+    triggerActivation = nextActivation
+    lastMotionSequence = -1
+    if triggerMode == "screenshot" and not reportPlatform.android
+      send screenshotListener = controlScreenshot(true, nextActivation)
+  action stopTrigger
+    triggerArmed = false
+    if triggerMode == "screenshot" and not reportPlatform.android
+      send screenshotListener = controlScreenshot(false, triggerActivation)
+  action evaluateShake
+    if listenForShake and current(movement)
+      lastMotionSequence = movement.sequence
+      send triggerSignal = detectReportShake(triggerActivation, movement.samples, movement.interrupted, performanceNow())
+  action evaluateScreenshot
+    if listenForScreenshot and not pending(screenshotListener) and not pending(triggerSignal)
+      send triggerSignal = detectReportScreenshot(triggerActivation)
+  action applyAndroidScreenshot
+    if listenForScreenshot and androidScreenshotEvent.activation == triggerActivation
+      openReport()
+  action applyTrigger
+    match triggerSignal
+      case some(signal)
+        if triggerEligible and triggerArmed and signal.activation == triggerActivation and signal.detected
+          openReport()
+      case none
+        triggerEnabled = triggerEnabled
+  action closeReport
+    if not pending(submitted)
+      nav = back(nav)
+  action navigateTo(url: string)
+    if not pending(submitted)
+      nav = go(nav, url)
+  action chooseCategory(value: string)
+    category = value
+    stage = "form"
+  action editDescription(value: string)
+    draft = value
+  action editEmail(value: string)
+    email = value
+  action submitReport
+    if canSend
+      send submitted = sendFeedback(category, draft, email)
+  action afterSubmit
+    match submitted
+      case some(result)
+        if result.ok
+          stage = "success"
+        else
+          problem = result.message
+          showModal("zerobugs-report-error")
+      case none
+        problem = ""
+  view
+    main navigationKey=`${top(nav).id}` navigationBack="close-report" navigate=navigateTo width="100%" height="100%"
+      for entry in stack(nav) key=entry.id
+        if entry.name == "home"
+          column navigationKey=`${entry.id}` navigationBar="none" position="absolute" inset=0 padding=20 gap=16 background-color="-exact-background"
+            text "ZeroBugs Example" font="-exact-title-2" role="heading" aria-level=1
+            button press=openReport buttonStyle="bordered-prominent" testId="open-report"
+              text "Send feedback"
+        else
+          ZeroBugsPlatformReportSheet(android=reportPlatform.android, routeKey=`${entry.id}`, hostName="ZeroBugs Example", stage=stage, category=category, email=email, description=draft, screenshotURL=preview.url, screenshotAspect=preview.aspect, canSend=canSend, sending=pending(submitted), errorMessage=problem, chooseCategory=chooseCategory, editEmail=editEmail, editDescription=editDescription, submitReport=submitReport, closeReport=closeReport)
+            if triggerSupported and triggerMode != "manual"
+              ZeroBugsTriggerPreference(title=(triggerMode == "shake" ? t("selection.shake.title") : t("selection.screenshot.title")), subtitle=t("selection.shake.subtitle"), enabled=triggerEnabled, saving=pending(savedTrigger), toggle=updateTrigger)
+              if failed(savedTrigger)
+                text t("selection.trigger.saveError") color="-exact-secondary-label" role="status"

@@ -1,0 +1,47 @@
+test "complete a suggestion and dismiss the acknowledgement"
+  tap "open-report"
+  clock settle
+  expect text "selector-title" == "Send feedback about ZeroBugs Example"
+  expect tree missing "report-trigger-toggle"
+  tap "choose-suggestion"
+  clock settle
+  expect text "form-title" == "Suggest a feature"
+  expect disabled "send-report"
+  expect tree has "report-screenshot"
+  type "report-description" "Could you add offline mode?"
+  tap "send-report"
+  clock data
+  clock settle
+  expect text "success-title" == "Report submitted"
+  tap "understood-report"
+  clock settle
+  expect tree has "open-report"
+
+test "acknowledge a rejection and retry with the same email, draft and screenshot"
+  tap "open-report"
+  clock settle
+  tap "choose-question"
+  clock settle
+  expect text "form-title" == "Ask a question"
+  type "report-description" "Where can I change the theme?"
+  type "report-email" "incomplete"
+  clock data
+  expect disabled "send-report"
+  type "report-email" "qa@example.test"
+  clock data
+  tap "send-report"
+  clock data
+  clock settle
+  expect text "error-message" == "The ZeroBugs SDK token was rejected. Contact your project administrator."
+  tap "acknowledge-error"
+  clock settle
+  expect state draft == "Where can I change the theme?"
+  expect state email == "qa@example.test"
+  expect tree has "report-screenshot"
+  tap "send-report"
+  clock data
+  clock settle
+  expect text "success-title" == "Report submitted"
+  tap "understood-report"
+  clock settle
+  expect tree has "open-report"

@@ -1,0 +1,18 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "zerobugs-exact-example",
+      "dependencies": {
+        "@zerobugs/exact-screenshot": "file:../screenshot",
+        "@zerobugs/exact-ui": "file:../ui",
+      },
+    },
+  },
+  "packages": {
+    "@zerobugs/exact-screenshot": ["@zerobugs/exact-screenshot@file:../screenshot", {}],
+
+    "@zerobugs/exact-ui": ["@zerobugs/exact-ui@file:../ui", {}],
+  }
+}

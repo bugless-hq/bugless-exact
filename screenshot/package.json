@@ -1,0 +1,9 @@
+{
+  "name": "@zerobugs/exact-screenshot",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    ".": "./exact.json",
+    "./android": "./android/exact.json"
+  }
+}

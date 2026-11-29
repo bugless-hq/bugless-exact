@@ -1,0 +1,9 @@
+{
+  "name": "ZeroBugs Feedback",
+  "app": { "id": "com.zerobugs.exact.feedback", "name": "ZeroBugs Feedback" },
+  "typescript": { "sources": { "zerobugs": "../src" } },
+  "host": {
+    "ios": { "minimumOS": "17.0", "deviceFamily": ["iphone", "ipad"] },
+    "android": {}
+  }
+}

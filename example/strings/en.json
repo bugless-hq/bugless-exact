@@ -1,0 +1,7 @@
+{
+  "purpose.motion": "Motion detects when you shake the phone to open the feedback form.",
+  "selection.screenshot.title": "Take a screenshot to send feedback",
+  "selection.shake.subtitle": "Turn off to disable",
+  "selection.shake.title": "Shake your phone to send feedback",
+  "selection.trigger.saveError": "Couldn’t save the feedback preference."
+}

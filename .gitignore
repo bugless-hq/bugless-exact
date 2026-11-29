@@ -1,0 +1,5 @@
+/example/.exact/
+/example/target/
+/example/dist/
+/example/app.contract.d.ts
+/example/node_modules/
