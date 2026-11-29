@@ -1,4 +1,4 @@
-// English labels from ZeroBugs iOS 0.3.2. The host supplies its name,
+// English labels follow the iOS SDK 0.3.2. The host supplies its name,
 // screenshot preview and actions; submission state belongs to its data source.
 fn reportTitle(category: string): string = category == "suggestion" ? "Suggest a feature" : (category == "question" ? "Ask a question" : "Report an issue")
 fn reportPlaceholder(category: string): string = category == "suggestion" ? "Briefly describe a feature you would like to see in the app." : (category == "question" ? "Ask your question here." : "Briefly explain the issue or what is not working.")

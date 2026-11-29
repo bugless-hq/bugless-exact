@@ -165,11 +165,11 @@ component Example
       for entry in stack(nav) key=entry.id
         if entry.name == "home"
           column navigationKey=`${entry.id}` navigationBar="none" position="absolute" inset=0 padding=20 gap=16 background-color="-exact-background"
-            text "ZeroBugs Example" font="-exact-title-2" role="heading" aria-level=1
+            text "Bugless Example" font="-exact-title-2" role="heading" aria-level=1
             button press=openReport buttonStyle="bordered-prominent" testId="open-report"
               text "Send feedback"
         else
-          ZeroBugsPlatformReportSheet(android=reportPlatform.android, routeKey=`${entry.id}`, hostName="ZeroBugs Example", stage=stage, category=category, email=email, description=draft, screenshotURL=preview.url, screenshotAspect=preview.aspect, canSend=canSend, sending=pending(submitted), errorMessage=problem, chooseCategory=chooseCategory, editEmail=editEmail, editDescription=editDescription, submitReport=submitReport, closeReport=closeReport)
+          ZeroBugsPlatformReportSheet(android=reportPlatform.android, routeKey=`${entry.id}`, hostName="Bugless Example", stage=stage, category=category, email=email, description=draft, screenshotURL=preview.url, screenshotAspect=preview.aspect, canSend=canSend, sending=pending(submitted), errorMessage=problem, chooseCategory=chooseCategory, editEmail=editEmail, editDescription=editDescription, submitReport=submitReport, closeReport=closeReport)
             if triggerSupported and triggerMode != "manual"
               ZeroBugsTriggerPreference(title=(triggerMode == "shake" ? t("selection.shake.title") : t("selection.screenshot.title")), subtitle=t("selection.shake.subtitle"), enabled=triggerEnabled, saving=pending(savedTrigger), toggle=updateTrigger)
               if failed(savedTrigger)

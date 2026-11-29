@@ -1,9 +1,9 @@
-# ZeroBugs for Exact
+# Bugless for Exact
 
 The package provides a reusable Exact Contract report sheet and a TypeScript
 client for Expo's Exact framework. The sheet has a category selector, an
 expanded form, an error alert with retry, and a compact success confirmation.
-Its English labels and form hierarchy follow ZeroBugs iOS 0.3.2.
+Its English labels and form hierarchy follow the iOS SDK 0.3.2.
 
 The integration targets Exact revision
 `8cfaf6775c3bd7da14a96fa9a1d4942c5609cd85`, with Bun 1.4.2 and Rust 1.97.0.

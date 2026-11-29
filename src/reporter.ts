@@ -1,7 +1,7 @@
 /** Native Exact hosts supported by the reporter. */
 export type MobilePlatform = "ios" | "android";
 
-/** The category recorded by ZeroBugs. */
+/** The category recorded by Bugless. */
 export type ReportCategory = "bug" | "suggestion" | "question";
 
 /** An image captured by the host before presenting the reporting flow. */
@@ -12,7 +12,7 @@ export interface ReportScreenshot {
   mimeType: "image/png" | "image/jpeg";
 }
 
-/** Feedback submitted through the project's ZeroBugs inbox. */
+/** Feedback submitted through the project's Bugless inbox. */
 export interface Feedback {
   /** User-entered description, from 1 to 2,500 UTF-16 code units after trimming. */
   description: string;
@@ -32,21 +32,21 @@ export type ReportErrorCode =
   | "invalid_configuration"
   /** The report description or platform is invalid. */
   | "invalid_feedback"
-  /** ZeroBugs refused the project SDK token. */
+  /** Bugless refused the project SDK token. */
   | "invalid_token"
   /** The project belongs to a suspended organization. */
   | "tenant_suspended"
-  /** ZeroBugs asked the client to slow down. */
+  /** Bugless asked the client to slow down. */
   | "rate_limited"
   /** The organization has exhausted its report quota. */
   | "report_quota_exceeded"
   /** The organization has exhausted its report storage quota. */
   | "storage_quota_exceeded"
-  /** ZeroBugs returned another unsuccessful status. */
+  /** Bugless returned another unsuccessful status. */
   | "rejected"
   /** Exact could not complete the network request. */
   | "transport"
-  /** ZeroBugs returned success without a usable report ID. */
+  /** Bugless returned success without a usable report ID. */
   | "invalid_response";
 
 /** A confirmed report ID or a failure safe to display in the app. */
@@ -54,7 +54,7 @@ export type ReportResult =
   | {
       /** Indicates confirmed ingestion. */
       ok: true;
-      /** ID returned by ZeroBugs. */
+      /** ID returned by Bugless. */
       reportId: string;
     }
   | {
@@ -66,7 +66,7 @@ export type ReportResult =
       message: string;
     };
 
-/** A reporter bound to one ZeroBugs project. */
+/** A reporter bound to one Bugless project. */
 export interface Reporter {
   /** Sends a single report from an Exact data answer and returns its result. */
   submit(feedback: Feedback): Promise<ReportResult>;
@@ -81,8 +81,8 @@ async function failure(response: Response): Promise<ReportResult> {
     case 401:
     case 403:
       return code === "tenant_suspended"
-        ? { ok: false, code: "tenant_suspended", message: "This ZeroBugs organization is suspended. Contact your project administrator." }
-        : { ok: false, code: "invalid_token", message: "The ZeroBugs SDK token was rejected. Contact your project administrator." };
+        ? { ok: false, code: "tenant_suspended", message: "This Bugless organization is suspended. Contact your project administrator." }
+        : { ok: false, code: "invalid_token", message: "The Bugless SDK token was rejected. Contact your project administrator." };
     case 429:
       if (code === "report_quota_exceeded" || code === "storage_quota_exceeded") {
         const quota = code === "report_quota_exceeded" ? "report" : "storage";
@@ -94,13 +94,13 @@ async function failure(response: Response): Promise<ReportResult> {
         ok: false,
         code: "rejected",
         message: response.status >= 500
-          ? "ZeroBugs is temporarily unavailable. Try again later."
-          : "ZeroBugs rejected this report. Contact your project administrator.",
+          ? "Bugless is temporarily unavailable. Try again later."
+          : "Bugless rejected this report. Contact your project administrator.",
       };
   }
 }
 
-/** Checks the optional reply address against ZeroBugs ingestion rules. */
+/** Checks the optional reply address against Bugless ingestion rules. */
 export function isReportEmailValid(email: string): boolean {
   const value = email.trim();
   return value === "" || (value.length <= 191 && /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value));
@@ -139,7 +139,7 @@ export function createReporter(sdkToken: string, endpoint: string): Reporter {
   return {
     async submit({ description, platform, category = "bug", email = "", screenshot }) {
       if (!/^[\x21-\x7e]+$/.test(token)) {
-        return { ok: false, code: "invalid_configuration", message: "Set a valid ZeroBugs project SDK token before sending feedback." };
+        return { ok: false, code: "invalid_configuration", message: "Set a valid Bugless project SDK token before sending feedback." };
       }
 
       const text = description.trim();
@@ -148,7 +148,7 @@ export function createReporter(sdkToken: string, endpoint: string): Reporter {
           ok: false,
           code: "invalid_feedback",
           message: platform !== "ios" && platform !== "android"
-            ? "Set the ZeroBugs report platform to iOS or Android."
+            ? "Set the Bugless report platform to iOS or Android."
             : "Enter a description of 1 to 2,500 characters.",
         };
       }
@@ -187,7 +187,7 @@ export function createReporter(sdkToken: string, endpoint: string): Reporter {
           body: multipartBody(fields, boundary, screenshot),
         });
       } catch {
-        return { ok: false, code: "transport", message: "Could not reach ZeroBugs. Check your connection and try again." };
+        return { ok: false, code: "transport", message: "Could not reach Bugless. Check your connection and try again." };
       }
 
       if (!response.ok) return failure(response);
@@ -196,7 +196,7 @@ export function createReporter(sdkToken: string, endpoint: string): Reporter {
       if (body && typeof body === "object" && "reportId" in body && typeof body.reportId === "string" && body.reportId.trim()) {
         return { ok: true, reportId: body.reportId };
       }
-      return { ok: false, code: "invalid_response", message: "ZeroBugs did not confirm the report. Try again later." };
+      return { ok: false, code: "invalid_response", message: "Bugless did not confirm the report. Try again later." };
     },
   };
 }

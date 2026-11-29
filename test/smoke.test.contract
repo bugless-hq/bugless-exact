@@ -1,7 +1,7 @@
 test "complete a suggestion and dismiss the acknowledgement"
   tap "open-report"
   clock settle
-  expect text "selector-title" == "Send feedback about ZeroBugs Example"
+  expect text "selector-title" == "Send feedback about Bugless Example"
   expect tree missing "report-trigger-toggle"
   tap "choose-suggestion"
   clock settle
@@ -32,7 +32,7 @@ test "acknowledge a rejection and retry with the same email, draft and screensho
   tap "send-report"
   clock data
   clock settle
-  expect text "error-message" == "The ZeroBugs SDK token was rejected. Contact your project administrator."
+  expect text "error-message" == "The Bugless SDK token was rejected. Contact your project administrator."
   tap "acknowledge-error"
   clock settle
   expect state draft == "Where can I change the theme?"
