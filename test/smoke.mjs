@@ -34,6 +34,7 @@ const expected = [
   { description: "Where can I change the theme?", category: "question", email: "qa@example.test", status: 201 },
 ];
 const received = [];
+const keys = [];
 let invalidRequest = false;
 let removeReverse = null;
 
@@ -44,7 +45,7 @@ const server = Bun.serve({
     const cors = {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "POST",
-      "Access-Control-Allow-Headers": "content-type,x-zerobugs-project-key",
+      "Access-Control-Allow-Headers": "content-type,x-zerobugs-project-key,idempotency-key",
     };
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     try {
@@ -68,12 +69,18 @@ const server = Bun.serve({
       assert.ok(image instanceof File);
       assert.equal(image.type, "image/png");
       assert.equal(Buffer.from(await image.arrayBuffer()).equals(screenshot), true);
+      const key = request.headers.get("Idempotency-Key");
+      assert.match(key, /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+      if (keys.length === 1) assert.notEqual(key, keys[0]);
+      if (keys.length === 2) assert.equal(key, keys[1]);
+      keys.push(key);
       received.push(next.status);
       if (next.status === 403) {
         return Response.json({ code: "project_key_invalid" }, { status: 403, headers: cors });
       }
-      return Response.json({ reportId: "local-1" }, { status: 201, headers: cors });
-    } catch {
+      return Response.json({ reportId: "1" }, { status: 201, headers: cors });
+    } catch (error) {
+      console.error('Receipt check failed', received.length, error.stack?.match(/smoke.mjs:\d+/)?.[0]);
       invalidRequest = true;
       return new Response(null, { status: 400, headers: cors });
     }

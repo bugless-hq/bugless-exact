@@ -110,3 +110,44 @@ test("reports transport failure without automatic retries or raw errors", async 
   assert.equal(JSON.stringify(result).includes(token), false);
   assert.equal(fetch.mock.callCount(), 1);
 });
+
+test("only confirms a canonical signed 64-bit positive project number", async ({ mock }) => {
+  const reporter = createZeroBugsReporter(token);
+  let reportId: unknown;
+  mock.method(globalThis, "fetch", async () => Response.json({ reportId }, { status: 201 }));
+  for (reportId of [0, "0", "01", "-1", "1.2", "42 ", "12a", "9223372036854775808"]) {
+    const result = await reporter.submit(feedback);
+    assert.equal(!result.ok && result.code, "invalid_response");
+  }
+  reportId = "9223372036854775807";
+  assert.deepEqual(await reporter.submit(feedback), { ok: true, reportId });
+});
+
+test("a lost receipt preserves the request until confirmation, editing or reopening", async ({ mock }) => {
+  const keys: (string | null)[] = [];
+  const bodies: string[] = [];
+  mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    const request = new Request(url, init);
+    keys.push(request.headers.get("Idempotency-Key"));
+    bodies.push(await request.text());
+    return Response.json(keys.length === 2 ? { reportId: "52" } : {}, { status: 201 });
+  });
+  const submit = createReportAnswer(createZeroBugsReporter(token), "ios");
+  for (const [revision, description] of [[1, "Draft"], [1, "Draft"], [1, "Draft"], [1, "Edited"], [2, "Edited"]] as const) {
+    const result = await submit(["question", description, "", revision]);
+    assert.equal(result.ok, keys.length === 2);
+  }
+  assert.match(keys[0]!, /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+  assert.equal(keys[1], keys[0]);
+  assert.equal(bodies[1], bodies[0]);
+  assert.equal(new Set(keys).size, 4);
+});
+
+test("an expired attempt requires an explicit new submission", async ({ mock }) => {
+  const send = mock.method(globalThis, "fetch", async () => Response.json({}, { status: 201 }));
+  const submit = createReportAnswer(createZeroBugsReporter(token), "ios");
+  await submit(["bug", "A", "", 1, 10]);
+  const expired = await submit(["bug", "A", "", 1, 10 + 7 * 86400000]);
+  assert.equal(expired.ok, false);
+  assert.equal(send.mock.callCount(), 1);
+});

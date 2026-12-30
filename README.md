@@ -16,6 +16,10 @@ The integration targets Exact revision
 `8cfaf6775c3bd7da14a96fa9a1d4942c5609cd85`, with Bun 1.4.2 and Rust 1.97.0.
 Use this checkout when reproducing the example. [Pinned Exact source and setup](https://github.com/expo/exact/tree/8cfaf6775c3bd7da14a96fa9a1d4942c5609cd85)
 
+> The stricter receipt checks and retry keys described here are in the
+> development branch. The installation instructions still pin v0.2.0, which
+> predates these changes.
+
 ## Install v0.2.0
 
 The tagged release supplies the UI, TypeScript adapter, Android screenshot
@@ -95,7 +99,13 @@ and its saved trigger preferences.
    route, draft, and mutation. The [example's Contract wiring](example/app.contract)
    reads the platform from the same host configuration as the transport.
 5. Bind `createReportAnswer(reporter, platform, screenshot?)` to the
-   Contract mutation. Pass its arguments as `[category, description, email]`.
+   Contract mutation. Use `[category, description, email, reportRevision, performanceNow()]`
+   and increment the revision each time a new sheet opens. Hosts using the
+   original three arguments should create a fresh adapter per sheet.
+   An unchanged retry in that sheet reuses its submission key for up to
+   seven days with the supplied elapsed time. Hosts that omit the clock
+   must limit retries to that window themselves. Check for the original report before starting a new one if
+   delivery remains uncertain. A confirmed submission clears the pending key.
    The adapter snapshots the optional image bytes when created, so it sends
    the same image again if the user retries. [Example data wiring](example/app.ts)
 

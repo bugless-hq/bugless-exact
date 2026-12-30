@@ -37,6 +37,7 @@ component Example
   state stage = "selector"
   state category = "bug"
   state draft = ""
+  state reportRevision = 0
   state email = ""
   state problem = ""
   state triggerMode = "manual"
@@ -83,6 +84,7 @@ component Example
   action openReport
     if top(nav).name != "report"
       stage = "selector"
+      reportRevision = reportRevision + 1
       draft = ""
       email = ""
       problem = ""
@@ -149,7 +151,7 @@ component Example
     email = value
   action submitReport
     if canSend
-      send submitted = sendFeedback(category, draft, email)
+      send submitted = sendFeedback(category, draft, email, reportRevision, performanceNow())
   action afterSubmit
     match submitted
       case some(result)

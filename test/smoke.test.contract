@@ -1,4 +1,4 @@
-test "complete a suggestion and dismiss the acknowledgement"
+test "send a suggestion, then retry a separate question with the same draft and screenshot"
   tap "open-report"
   clock settle
   expect text "selector-title" == "Send feedback about Bugless Example"
@@ -17,7 +17,7 @@ test "complete a suggestion and dismiss the acknowledgement"
   clock settle
   expect tree has "open-report"
 
-test "acknowledge a rejection and retry with the same email, draft and screenshot"
+  // Keep both presentations in one driver run so the UUID seed is not reset.
   tap "open-report"
   clock settle
   tap "choose-question"
