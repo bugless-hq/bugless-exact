@@ -68,8 +68,8 @@ export type ReportResult =
 
 /** A reporter bound to one Bugless project. */
 export interface Reporter {
-  /** Sends a single report from an Exact data answer and returns its result. */
-  submit(feedback: Feedback): Promise<ReportResult>;
+  /** Sends feedback once. Reuse a lowercase UUID only for an unchanged, unconfirmed submission within seven days. */
+  submit(feedback: Feedback, submissionKey?: string): Promise<ReportResult>;
 }
 
 async function failure(response: Response): Promise<ReportResult> {
@@ -133,11 +133,12 @@ function multipartBody(fields: [string, string][], boundary: string, image?: Rep
   return body;
 }
 
+/** Binds a project and an ingestion endpoint for the SDK or loopback tests. */
 export function createReporter(sdkToken: string, endpoint: string): Reporter {
   const token = sdkToken.trim();
 
   return {
-    async submit({ description, platform, category = "bug", email = "", screenshot }) {
+    async submit({ description, platform, category = "bug", email = "", screenshot }, submissionKey) {
       if (!/^[\x21-\x7e]+$/.test(token)) {
         return { ok: false, code: "invalid_configuration", message: "Set a valid Bugless project SDK token before sending feedback." };
       }
@@ -170,16 +171,19 @@ export function createReporter(sdkToken: string, endpoint: string): Reporter {
 
       let response: Response;
       try {
-        let boundary: string;
-        do {
-          boundary = `ZeroBugs-${crypto.randomUUID()}`;
-        } while (fields.some(([, value]) => value.includes(boundary)));
+        const key = submissionKey ?? crypto.randomUUID();
+        if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(key)) {
+          return { ok: false, code: "invalid_feedback", message: "Use a valid submission key." };
+        }
+        let boundary = `ZeroBugs-${key}`;
+        while (fields.some(([, value]) => value.includes(boundary))) boundary = `ZeroBugs-${crypto.randomUUID()}`;
 
         response = await fetch(endpoint, {
           method: "POST",
           headers: {
             "Content-Type": `multipart/form-data; boundary=${boundary}`,
             "X-ZeroBugs-Project-Key": token,
+            "Idempotency-Key": key,
           },
           redirect: "error",
           credentials: "omit",
@@ -193,8 +197,10 @@ export function createReporter(sdkToken: string, endpoint: string): Reporter {
       if (!response.ok) return failure(response);
 
       const body: unknown = await response.json().catch(() => null);
-      if (body && typeof body === "object" && "reportId" in body && typeof body.reportId === "string" && body.reportId.trim()) {
-        return { ok: true, reportId: body.reportId };
+      const id = body && typeof body === "object" && "reportId" in body ? body.reportId : null;
+      if (response.status === 201 && typeof id === "string" && /^[1-9][0-9]{0,18}$/.test(id)
+        && (id.length < 19 || id <= "9223372036854775807")) {
+        return { ok: true, reportId: id };
       }
       return { ok: false, code: "invalid_response", message: "Bugless did not confirm the report. Try again later." };
     },
